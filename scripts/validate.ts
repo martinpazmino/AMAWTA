@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { WorkCardSchema, LexiconEntrySchema } from '../src/lib/schemas';
 import { WORK_CARDS } from '../src/data/cards';
 import { LEXICON_ENTRIES } from '../src/data/lexicon';
@@ -53,6 +55,23 @@ if (errors > 0) {
   console.error(`\nValidation failed with ${errors} error(s).`);
   process.exit(1);
 }
+
+const quotesPayload = WORK_CARDS.map((c) => ({
+  id: c.id,
+  quote: c.quote,
+  translationEs: c.translationEs ?? null,
+  author: c.author,
+  title: c.title,
+  year: c.year,
+  explanation: c.explanation,
+  readingBadge: c.readingBadge ?? null,
+}));
+
+fs.writeFileSync(
+  path.resolve(process.cwd(), 'api/quotes-data.json'),
+  JSON.stringify(quotesPayload, null, 2) + '\n',
+  'utf-8',
+);
 
 console.log(
   `✓ AMAWTA content valid: ${WORK_CARDS.length} work cards, ${LEXICON_ENTRIES.length} lexicon entries.`,

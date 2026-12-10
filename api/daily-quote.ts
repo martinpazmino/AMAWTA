@@ -1,4 +1,19 @@
-import { WORK_CARDS } from '../src/data/cards';
+import fs from 'node:fs';
+
+interface QuoteItem {
+  id: string;
+  quote: string;
+  translationEs: string | null;
+  author: string;
+  title: string;
+  year: string;
+  explanation: string;
+  readingBadge: string | null;
+}
+
+const QUOTES: QuoteItem[] = JSON.parse(
+  fs.readFileSync(new URL('./quotes-data.json', import.meta.url), 'utf-8'),
+) as QuoteItem[];
 
 function getDailyIndex(length: number): number {
   const now = new Date();
@@ -16,10 +31,10 @@ export function GET(request: Request): Response {
   const onlyPersonal = url.searchParams.get('personal') === 'true';
 
   const pool = onlyPersonal
-    ? WORK_CARDS.filter((c) => Boolean(c.readingBadge))
-    : WORK_CARDS;
+    ? QUOTES.filter((c) => Boolean(c.readingBadge))
+    : QUOTES;
 
-  const list = pool.length > 0 ? pool : WORK_CARDS;
+  const list = pool.length > 0 ? pool : QUOTES;
   const idx =
     mode === 'random'
       ? Math.floor(Math.random() * list.length)
@@ -46,7 +61,7 @@ export function GET(request: Request): Response {
     {
       id: card.id,
       quote: card.quote,
-      translationEs: card.translationEs ?? null,
+      translationEs: card.translationEs,
       author: card.author,
       title: card.title,
       year: card.year,
