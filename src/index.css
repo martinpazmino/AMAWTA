@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-paper: #f6f1e7;
+  --bg-surface: #fcf9f2;
+  --bg-elevated: #efe8da;
+  --ink-primary: #1d1916;
+  --ink-secondary: #5a5147;
+  --ink-subtle: #8c8073;
+  --border-hairline: #e2d7c5;
+  --accent-terracotta: #a34828;
+  --accent-gold: #9b7432;
+  --accent-sage: #4a614d;
+  --accent-indigo: #3f4f6b;
+}
+
+.dark {
+  --bg-paper: #141210;
+  --bg-surface: #1c1916;
+  --bg-elevated: #25211d;
+  --ink-primary: #efe9dd;
+  --ink-secondary: #aba092;
+  --ink-subtle: #786f64;
+  --border-hairline: #2f2a24;
+  --accent-terracotta: #d4825a;
+  --accent-gold: #c8a35f;
+  --accent-sage: #7fa083;
+  --accent-indigo: #889ec4;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+  }
+
+  body {
+    font-family: 'Newsreader', Georgia, serif;
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(163, 72, 40, 0.06), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(155, 116, 50, 0.05), transparent);
+    min-height: 100vh;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 130, 90, 0.07), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(200, 163, 95, 0.05), transparent);
+  }
+}
+
+/* Subtle archival cotton paper grain */
+.paper-grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.dark .paper-grain::before {
+  opacity: 0.035;
+}
+
+/* Editorial folio card double frame */
+.folio-frame {
+  position: relative;
+}
+
+.folio-frame::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.875rem;
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+/* Ornamental divider */
+.ornament-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ornament-rule::before,
+.ornament-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-hairline);
+}
+
+/* React Flow theme integration */
+.react-flow__controls {
+  box-shadow: none !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 0.75rem !important;
+  overflow: hidden;
+  background: var(--bg-surface) !important;
+}
+
+.react-flow__controls-button {
+  background: var(--bg-surface) !important;
+  border-bottom: 1px solid var(--border-hairline) !important;
+  fill: var(--ink-secondary) !important;
+  color: var(--ink-secondary) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--bg-elevated) !important;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-hairline);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-subtle);
+}
