@@ -13,7 +13,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { ArrowRight, X } from 'lucide-react';
-import { WORK_CARDS, WORK_CARDS_BY_ID } from '@/data/cards';
+import { useAllWorkCards } from '@/lib/useCards';
 import type { CardRegion, Discipline, WorkCard } from '@/lib/schemas';
 import {
   cn,
@@ -84,13 +84,14 @@ const REGION_CENTERS: Record<CardRegion, { x: number; y: number }> = {
 
 export function ConstellationPage() {
   const navigate = useNavigate();
+  const { allCards, cardsById } = useAllWorkCards();
   const [disciplineFilter, setDisciplineFilter] = useState<'todas' | Discipline>('todas');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const visibleCards = useMemo(() => {
-    if (disciplineFilter === 'todas') return WORK_CARDS;
-    return WORK_CARDS.filter((c) => c.discipline === disciplineFilter);
-  }, [disciplineFilter]);
+    if (disciplineFilter === 'todas') return allCards;
+    return allCards.filter((c) => c.discipline === disciplineFilter);
+  }, [disciplineFilter, allCards]);
 
   const visibleIdSet = useMemo(
     () => new Set(visibleCards.map((c) => c.id)),
@@ -191,7 +192,7 @@ export function ConstellationPage() {
     return { nodes: builtNodes, edges: builtEdges };
   }, [visibleCards, visibleIdSet, connectedIds, selectedId]);
 
-  const selectedCard = selectedId ? WORK_CARDS_BY_ID[selectedId] : null;
+  const selectedCard = selectedId ? cardsById[selectedId] : null;
 
   return (
     <section className="space-y-5">
@@ -307,7 +308,7 @@ export function ConstellationPage() {
                   Conexiones ({selectedCard.intertextuality.length})
                 </p>
                 {selectedCard.intertextuality.map((link) => {
-                  const target = WORK_CARDS_BY_ID[link.targetId];
+                  const target = cardsById[link.targetId];
                   if (!target) return null;
                   return (
                     <button

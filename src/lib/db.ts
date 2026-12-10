@@ -1,4 +1,13 @@
 import Dexie, { type Table } from 'dexie';
+import type { WorkCard } from './schemas';
+
+export type ReadingStatus = 'leyendo' | 'leido' | 'por_leer';
+
+export interface CustomWorkRecord extends WorkCard {
+  readingStatus: ReadingStatus;
+  createdAt: number;
+  isCustom: true;
+}
 
 export interface CardUserState {
   cardId: string;
@@ -19,12 +28,18 @@ export interface LexiconUserState {
 class AmawtaDB extends Dexie {
   cardStates!: Table<CardUserState, string>;
   lexiconStates!: Table<LexiconUserState, string>;
+  customCards!: Table<CustomWorkRecord, string>;
 
   constructor() {
     super('amawta-db');
     this.version(1).stores({
       cardStates: 'cardId, favorited, revisitAt, lastSeenAt',
       lexiconStates: 'entryId, favorited, familiar, lastReviewedAt',
+    });
+    this.version(2).stores({
+      cardStates: 'cardId, favorited, revisitAt, lastSeenAt',
+      lexiconStates: 'entryId, favorited, familiar, lastReviewedAt',
+      customCards: 'id, discipline, region, readingStatus, createdAt',
     });
   }
 }
@@ -115,4 +130,16 @@ export async function toggleLexiconFamiliar(entryId: string): Promise<boolean> {
     lastReviewedAt: Date.now(),
   });
   return next;
+}
+
+export async function addCustomCard(record: CustomWorkRecord): Promise<void> {
+  await db.customCards.put(record);
+}
+
+export async function deleteCustomCard(id: string): Promise<void> {
+  await db.customCards.delete(id);
+}
+
+export async function getAllCustomCards(): Promise<CustomWorkRecord[]> {
+  return db.customCards.orderBy('createdAt').reverse().toArray();
 }

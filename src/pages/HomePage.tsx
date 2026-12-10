@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Shuffle } from 'lucide-react';
-import { WORK_CARDS, WORK_CARDS_BY_ID } from '@/data/cards';
+import { useAllWorkCards } from '@/lib/useCards';
 import type { Discipline } from '@/lib/schemas';
 import { WorkFlipCard } from '@/components/WorkFlipCard';
 import { cn } from '@/lib/utils';
 
-type FilterMode = 'todas' | Discipline | 'ecuador';
+type FilterMode = 'todas' | Discipline | 'ecuador' | 'mis_lecturas';
 
 const FILTERS: { id: FilterMode; label: string }[] = [
   { id: 'todas', label: 'Todas' },
@@ -15,6 +15,7 @@ const FILTERS: { id: FilterMode; label: string }[] = [
   { id: 'literatura', label: 'Literatura' },
   { id: 'arte', label: 'Arte visual' },
   { id: 'ecuador', label: 'Ecuador' },
+  { id: 'mis_lecturas', label: 'Mis lecturas' },
 ];
 
 /** Deterministic "card of the day" index based on calendar date */
@@ -28,39 +29,41 @@ function getDailyStartIndex(length: number): number {
 export function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [filter, setFilter] = useState<FilterMode>('todas');
+  const { allCards, customCards, cardsById } = useAllWorkCards();
 
   const filteredCards = useMemo(() => {
-    if (filter === 'todas') return WORK_CARDS;
+    if (filter === 'todas') return allCards;
+    if (filter === 'mis_lecturas') return customCards;
     if (filter === 'ecuador') {
-      return WORK_CARDS.filter((c) => c.region === 'ecuador');
+      return allCards.filter((c) => c.region === 'ecuador');
     }
-    return WORK_CARDS.filter((c) => c.discipline === filter);
-  }, [filter]);
+    return allCards.filter((c) => c.discipline === filter);
+  }, [filter, allCards, customCards]);
 
   const requestedCardId = searchParams.get('card');
   const [currentIndex, setCurrentIndex] = useState<number>(() => {
-    if (requestedCardId && WORK_CARDS_BY_ID[requestedCardId]) {
-      const idx = WORK_CARDS.findIndex((c) => c.id === requestedCardId);
+    if (requestedCardId && cardsById[requestedCardId]) {
+      const idx = allCards.findIndex((c) => c.id === requestedCardId);
       if (idx >= 0) return idx;
     }
-    return getDailyStartIndex(WORK_CARDS.length);
+    return getDailyStartIndex(allCards.length);
   });
 
   // Sync when URL ?card=... changes (from Constellation, Lexicon, or Library)
   useEffect(() => {
-    if (!requestedCardId || !WORK_CARDS_BY_ID[requestedCardId]) return;
+    if (!requestedCardId || !cardsById[requestedCardId]) return;
     setFilter('todas');
-    const idx = WORK_CARDS.findIndex((c) => c.id === requestedCardId);
+    const idx = allCards.findIndex((c) => c.id === requestedCardId);
     if (idx >= 0) setCurrentIndex(idx);
-  }, [requestedCardId]);
+  }, [requestedCardId, allCards, cardsById]);
 
   const safeIndex =
     filteredCards.length > 0 ? currentIndex % filteredCards.length : 0;
-  const activeCard = filteredCards[safeIndex] ?? WORK_CARDS[0];
+  const activeCard = filteredCards[safeIndex] ?? allCards[0];
 
   const handleSelectCardById = (cardId: string) => {
     setFilter('todas');
-    const idx = WORK_CARDS.findIndex((c) => c.id === cardId);
+    const idx = allCards.findIndex((c) => c.id === cardId);
     if (idx >= 0) {
       setCurrentIndex(idx);
       setSearchParams({ card: cardId }, { replace: true });
@@ -69,6 +72,7 @@ export function HomePage() {
   };
 
   const handlePrev = () => {
+    if (filteredCards.length === 0) return;
     const next =
       (safeIndex - 1 + filteredCards.length) % filteredCards.length;
     setCurrentIndex(next);
@@ -76,6 +80,7 @@ export function HomePage() {
   };
 
   const handleNext = () => {
+    if (filteredCards.length === 0) return;
     const next = (safeIndex + 1) % filteredCards.length;
     setCurrentIndex(next);
     setSearchParams({}, { replace: true });
@@ -135,12 +140,23 @@ export function HomePage() {
         </div>
 
         <span className="font-sans text-xs tabular-nums text-ink-subtle">
-          {safeIndex + 1} / {filteredCards.length}
+          {filteredCards.length > 0 ? `${safeIndex + 1} / ${filteredCards.length}` : '0 / 0'}
         </span>
       </div>
 
       {/* Centerpiece contemplative flip card */}
-      <WorkFlipCard card={activeCard} onSelectCard={handleSelectCardById} />
+      {filteredCards.length === 0 ? (
+        <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-surface p-10 text-center">
+          <p className="font-display text-2xl text-ink">
+            Todavía no has añadido tus propias lecturas.
+          </p>
+          <p className="mt-1 font-serif text-sm text-ink-muted">
+            Usa el botón <strong>+ Añadir obra</strong> arriba para registrar un libro, poema o pintura y generar su contexto.
+          </p>
+        </div>
+      ) : (
+        <WorkFlipCard card={activeCard} onSelectCard={handleSelectCardById} />
+      )}
 
       {/* Prev / Random / Next navigation bar */}
       <div className="mx-auto flex max-w-3xl items-center justify-between pt-2">

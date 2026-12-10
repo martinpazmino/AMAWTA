@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import {
   BookOpen,
@@ -5,10 +6,12 @@ import {
   Feather,
   Library,
   Moon,
+  Plus,
   Sun,
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
+import { AddWorkModal } from './AddWorkModal';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Lectura', icon: BookOpen, end: true },
@@ -19,6 +22,7 @@ const NAV_ITEMS = [
 
 export function Layout() {
   const { theme, toggleTheme } = useAppStore();
+  const [addModalOpen, setAddModalOpen] = useState(false);
 
   return (
     <div className="paper-grain min-h-screen flex flex-col bg-paper text-ink transition-colors duration-300">
@@ -32,7 +36,7 @@ export function Layout() {
             <span className="font-display text-2xl font-semibold tracking-[0.18em] text-ink transition-colors group-hover:text-accent-terracotta sm:text-[1.65rem]">
               AMAWTA
             </span>
-            <span className="hidden font-sans text-[11px] uppercase tracking-[0.2em] text-ink-subtle sm:inline">
+            <span className="hidden font-sans text-[11px] uppercase tracking-[0.2em] text-ink-subtle lg:inline">
               Filosofía · Poesía · Arte · Léxico
             </span>
           </NavLink>
@@ -62,20 +66,33 @@ export function Layout() {
             ))}
           </nav>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={
-              theme === 'dark' ? 'Cambiar a modo papel claro' : 'Cambiar a modo noche obsidiana'
-            }
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink-muted transition-colors hover:border-accent-terracotta/40 hover:text-ink"
-          >
-            {theme === 'dark' ? (
-              <Sun className="h-4 w-4 text-accent-gold" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setAddModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-accent-terracotta/40 bg-accent-terracotta/10 px-3 py-1.5 font-sans text-xs font-medium text-accent-terracotta transition-colors hover:bg-accent-terracotta hover:text-paper"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Añadir obra</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === 'dark'
+                  ? 'Cambiar a modo papel claro'
+                  : 'Cambiar a modo noche obsidiana'
+              }
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink-muted transition-colors hover:border-accent-terracotta/40 hover:text-ink"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 text-accent-gold" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -110,6 +127,8 @@ export function Layout() {
           ))}
         </div>
       </nav>
+
+      <AddWorkModal open={addModalOpen} onClose={() => setAddModalOpen(false)} />
     </div>
   );
 }

@@ -1,14 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Bookmark, PenLine, Search } from 'lucide-react';
-import { WORK_CARDS } from '@/data/cards';
+import { ArrowUpRight, Bookmark, PenLine, Search, Trash2 } from 'lucide-react';
 import type { CardRegion, Discipline } from '@/lib/schemas';
-import { db, type CardUserState } from '@/lib/db';
+import { db, type CardUserState, type ReadingStatus } from '@/lib/db';
+import { useAllWorkCards } from '@/lib/useCards';
 import { cn, DISCIPLINE_META, REGION_LABELS } from '@/lib/utils';
+
+const STATUS_LABELS: Record<ReadingStatus, string> = {
+  leyendo: 'Leyendo',
+  leido: 'Leído',
+  por_leer: 'Por leer',
+};
 
 export function LibraryPage() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<'todas' | 'florilegio'>('todas');
+  const { allCards, customCards, customById, removeCustomCard } = useAllWorkCards();
+  const [tab, setTab] = useState<'todas' | 'florilegio' | 'mis_lecturas'>('todas');
   const [discipline, setDiscipline] = useState<'todas' | Discipline>('todas');
   const [region, setRegion] = useState<'todas' | CardRegion>('todas');
   const [query, setQuery] = useState('');
@@ -26,7 +33,8 @@ export function LibraryPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return WORK_CARDS.filter((card) => {
+    const source = tab === 'mis_lecturas' ? customCards : allCards;
+    return source.filter((card) => {
       if (tab === 'florilegio') {
         const st = states[card.id];
         if (!st || (!st.favorited && !st.note.trim())) return false;
@@ -40,7 +48,7 @@ export function LibraryPage() {
       }
       return true;
     });
-  }, [tab, discipline, region, query, states]);
+  }, [tab, discipline, region, query, states, allCards, customCards]);
 
   return (
     <section className="space-y-6">
@@ -68,7 +76,19 @@ export function LibraryPage() {
                 : 'text-ink-muted hover:text-ink',
             )}
           >
-            Biblioteca ({WORK_CARDS.length})
+            Biblioteca ({allCards.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('mis_lecturas')}
+            className={cn(
+              'rounded-full px-3.5 py-1.5 font-sans text-xs font-medium transition-colors',
+              tab === 'mis_lecturas'
+                ? 'bg-ink text-paper'
+                : 'text-ink-muted hover:text-ink',
+            )}
+          >
+            Mis lecturas ({customCards.length})
           </button>
           <button
             type="button"
@@ -172,24 +192,52 @@ export function LibraryPage() {
           {filtered.map((card) => {
             const meta = DISCIPLINE_META[card.discipline];
             const st = states[card.id];
+            const customMeta = customById[card.id];
             return (
-              <button
+              <div
                 key={card.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => navigate(`/?card=${card.id}`)}
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 text-left transition-all hover:-translate-y-0.5 hover:border-accent-terracotta/50 hover:shadow-folio dark:hover:shadow-folio-dark"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(`/?card=${card.id}`);
+                  }
+                }}
+                className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-border bg-surface p-5 text-left transition-all hover:-translate-y-0.5 hover:border-accent-terracotta/50 hover:shadow-folio dark:hover:shadow-folio-dark"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={cn(
-                        'rounded-full border px-2 py-0.5 font-sans text-[10px] font-medium uppercase tracking-wider',
-                        meta.colorClass,
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={cn(
+                          'rounded-full border px-2 py-0.5 font-sans text-[10px] font-medium uppercase tracking-wider',
+                          meta.colorClass,
+                        )}
+                      >
+                        {meta.label}
+                      </span>
+                      {customMeta && (
+                        <span className="rounded-full bg-accent-gold/15 px-2 py-0.5 font-sans text-[10px] font-medium text-accent-gold">
+                          {STATUS_LABELS[customMeta.readingStatus]}
+                        </span>
                       )}
-                    >
-                      {meta.label}
-                    </span>
+                    </div>
                     <div className="flex items-center gap-1.5 text-ink-subtle">
+                      {customMeta && (
+                        <button
+                          type="button"
+                          aria-label="Eliminar lectura personal"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void removeCustomCard(card.id);
+                          }}
+                          className="rounded-full p-1 text-ink-subtle hover:bg-elevated hover:text-accent-terracotta"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                       {st?.note && <PenLine className="h-3.5 w-3.5 text-accent-gold" />}
                       {st?.favorited && (
                         <Bookmark className="h-3.5 w-3.5 fill-accent-terracotta text-accent-terracotta" />
@@ -222,7 +270,7 @@ export function LibraryPage() {
                   </div>
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-terracotta" />
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>

@@ -15,7 +15,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import type { WorkCard } from '@/lib/schemas';
-import { WORK_CARDS_BY_ID } from '@/data/cards';
+import { useAllWorkCards } from '@/lib/useCards';
 import {
   getCardState,
   markCardRevisit,
@@ -43,6 +43,7 @@ interface WorkFlipCardProps {
 }
 
 export function WorkFlipCard({ card, onSelectCard }: WorkFlipCardProps) {
+  const { cardsById } = useAllWorkCards();
   const [flipped, setFlipped] = useState(false);
   const [activeTab, setActiveTab] = useState<BackTab>('explicacion');
   const [bilingualMode, setBilingualMode] = useState<BilingualMode>('bilingue');
@@ -449,7 +450,7 @@ export function WorkFlipCard({ card, onSelectCard }: WorkFlipCardProps) {
                     Explora cómo esta obra conversa con otras voces de AMAWTA. Haz clic para saltar a cualquiera de ellas:
                   </p>
                   {card.intertextuality.map((link) => {
-                    const target = WORK_CARDS_BY_ID[link.targetId];
+                    const target = cardsById[link.targetId];
                     if (!target) return null;
                     return (
                       <button
