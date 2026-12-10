@@ -12,6 +12,7 @@ import {
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { AddWorkModal } from './AddWorkModal';
+import { InstallPwaButton } from './InstallPwaButton';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Lectura', icon: BookOpen, end: true },
@@ -67,6 +68,7 @@ export function Layout() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <InstallPwaButton />
             <button
               type="button"
               onClick={() => setAddModalOpen(true)}
