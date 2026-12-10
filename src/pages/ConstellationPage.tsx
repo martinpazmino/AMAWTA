@@ -75,11 +75,11 @@ const NODE_TYPES = { editorial: EditorialNode };
 
 const REGION_CENTERS: Record<CardRegion, { x: number; y: number }> = {
   ecuador: { x: 0, y: 0 },
-  latinoamerica: { x: 840, y: 0 },
-  alemania: { x: 1680, y: 0 },
-  espana: { x: 0, y: 560 },
-  anglosajon: { x: 840, y: 560 },
-  universal: { x: 1680, y: 560 },
+  latinoamerica: { x: 1080, y: 0 },
+  alemania: { x: 2160, y: 0 },
+  espana: { x: 0, y: 740 },
+  anglosajon: { x: 1080, y: 740 },
+  universal: { x: 2160, y: 740 },
 };
 
 export function ConstellationPage() {

@@ -33,7 +33,12 @@ export function HomePage() {
 
   const filteredCards = useMemo(() => {
     if (filter === 'todas') return allCards;
-    if (filter === 'mis_lecturas') return customCards;
+    if (filter === 'mis_lecturas') {
+      const customIds = new Set(customCards.map((c) => c.id));
+      return allCards.filter(
+        (c) => customIds.has(c.id) || Boolean(c.readingBadge),
+      );
+    }
     if (filter === 'ecuador') {
       return allCards.filter((c) => c.region === 'ecuador');
     }

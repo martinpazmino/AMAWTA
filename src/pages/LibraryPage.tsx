@@ -6,10 +6,11 @@ import { db, type CardUserState, type ReadingStatus } from '@/lib/db';
 import { useAllWorkCards } from '@/lib/useCards';
 import { cn, DISCIPLINE_META, REGION_LABELS } from '@/lib/utils';
 
-const STATUS_LABELS: Record<ReadingStatus, string> = {
+const STATUS_LABELS: Record<ReadingStatus | 'nota_personal', string> = {
   leyendo: 'Leyendo',
   leido: 'Leído',
   por_leer: 'Por leer',
+  nota_personal: 'Mis notas',
 };
 
 export function LibraryPage() {
@@ -31,9 +32,16 @@ export function LibraryPage() {
     (s) => s.favorited || s.note.trim().length > 0,
   ).length;
 
+  const personalCards = useMemo(() => {
+    const customIds = new Set(customCards.map((c) => c.id));
+    return allCards.filter(
+      (c) => customIds.has(c.id) || Boolean(c.readingBadge),
+    );
+  }, [allCards, customCards]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const source = tab === 'mis_lecturas' ? customCards : allCards;
+    const source = tab === 'mis_lecturas' ? personalCards : allCards;
     return source.filter((card) => {
       if (tab === 'florilegio') {
         const st = states[card.id];
@@ -48,7 +56,7 @@ export function LibraryPage() {
       }
       return true;
     });
-  }, [tab, discipline, region, query, states, allCards, customCards]);
+  }, [tab, discipline, region, query, states, allCards, personalCards]);
 
   return (
     <section className="space-y-6">
@@ -88,7 +96,7 @@ export function LibraryPage() {
                 : 'text-ink-muted hover:text-ink',
             )}
           >
-            Mis lecturas ({customCards.length})
+            Mis lecturas ({personalCards.length})
           </button>
           <button
             type="button"
@@ -193,6 +201,7 @@ export function LibraryPage() {
             const meta = DISCIPLINE_META[card.discipline];
             const st = states[card.id];
             const customMeta = customById[card.id];
+            const badgeKey = customMeta?.readingStatus ?? card.readingBadge;
             return (
               <div
                 key={card.id}
@@ -218,9 +227,9 @@ export function LibraryPage() {
                       >
                         {meta.label}
                       </span>
-                      {customMeta && (
+                      {badgeKey && (
                         <span className="rounded-full bg-accent-gold/15 px-2 py-0.5 font-sans text-[10px] font-medium text-accent-gold">
-                          {STATUS_LABELS[customMeta.readingStatus]}
+                          {STATUS_LABELS[badgeKey]}
                         </span>
                       )}
                     </div>

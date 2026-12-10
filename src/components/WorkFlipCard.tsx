@@ -177,6 +177,15 @@ export function WorkFlipCard({ card, onSelectCard }: WorkFlipCardProps) {
                 <span className="font-sans text-xs text-ink-muted">
                   {REGION_LABELS[card.region]}
                 </span>
+                {card.readingBadge && (
+                  <span className="rounded-full bg-accent-gold/15 px-2.5 py-0.5 font-sans text-[11px] font-medium text-accent-gold">
+                    {card.readingBadge === 'leyendo'
+                      ? 'Leyendo ahora'
+                      : card.readingBadge === 'leido'
+                        ? 'Leído'
+                        : 'De mis notas'}
+                  </span>
+                )}
                 {card.language !== 'es' && (
                   <span className="rounded-full bg-elevated px-2.5 py-0.5 font-sans text-[11px] text-ink-muted">
                     {card.originalLanguageLabel ?? LANGUAGE_LABELS[card.language]}

@@ -78,6 +78,7 @@ export const WorkCardSchema = z.object({
   /** Back of card — Layer 4: intertextuality links to other cards */
   intertextuality: z.array(IntertextLinkSchema),
   tags: z.array(z.string()).min(1),
+  readingBadge: z.enum(['leyendo', 'leido', 'nota_personal']).optional(),
 });
 
 export type WorkCard = z.infer<typeof WorkCardSchema>;
