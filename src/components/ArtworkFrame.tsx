@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Palette } from 'lucide-react';
 import type { WorkCard } from '@/lib/schemas';
 
@@ -10,20 +10,42 @@ export function ArtworkFrame({ card }: ArtworkFrameProps) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+    setLoaded(false);
+    const timer = window.setTimeout(() => {
+      setLoaded((isLoaded) => {
+        if (!isLoaded) setFailed(true);
+        return isLoaded;
+      });
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [card.id]);
+
   if (!card.artwork) return null;
 
   return (
     <div className="mb-6">
       <div className="relative overflow-hidden rounded-xl border border-border bg-elevated/70 p-2.5 sm:p-3">
         {!failed ? (
-          <div className="relative flex max-h-[340px] items-center justify-center overflow-hidden rounded-lg bg-ink/5">
+          <div className="relative flex min-h-[220px] max-h-[340px] items-center justify-center overflow-hidden rounded-lg bg-ink/5">
             {!loaded && (
-              <div className="h-56 w-full animate-pulse rounded-lg bg-elevated" />
+              <div
+                className="flex h-56 w-full flex-col items-center justify-center gap-2 rounded-lg p-6 text-center"
+                style={{
+                  background: `linear-gradient(135deg, ${card.artwork.palette[0]}26, ${card.artwork.palette[1]}38, ${card.artwork.palette[2] ?? card.artwork.palette[0]}26)`,
+                }}
+              >
+                <Palette className="h-6 w-6 animate-pulse text-ink-muted" />
+                <p className="font-display text-lg italic text-ink-muted">
+                  Cargando lámina de museo...
+                </p>
+              </div>
             )}
             <img
               src={card.artwork.imageUrl}
               alt={`${card.title} — ${card.author}`}
-              loading="lazy"
+              referrerPolicy="no-referrer"
               onLoad={() => setLoaded(true)}
               onError={() => setFailed(true)}
               className={`max-h-[340px] w-auto rounded-md object-contain transition-opacity duration-500 ${
@@ -33,16 +55,19 @@ export function ArtworkFrame({ card }: ArtworkFrameProps) {
           </div>
         ) : (
           <div
-            className="flex h-52 flex-col items-center justify-center gap-3 rounded-lg p-6 text-center"
+            className="flex h-56 flex-col items-center justify-center gap-2.5 rounded-lg border border-border/60 p-6 text-center"
             style={{
-              background: `linear-gradient(135deg, ${card.artwork.palette[0]}22, ${card.artwork.palette[1]}33, ${card.artwork.palette[2] ?? card.artwork.palette[0]}22)`,
+              background: `linear-gradient(135deg, ${card.artwork.palette[0]}2A, ${card.artwork.palette[1]}3D, ${card.artwork.palette[2] ?? card.artwork.palette[0]}2A)`,
             }}
           >
-            <Palette className="h-7 w-7 text-ink-muted" />
-            <p className="font-display text-xl italic text-ink">
+            <Palette className="h-7 w-7 text-accent-gold" />
+            <p className="font-display text-2xl font-medium italic text-ink">
               {card.title}
             </p>
-            <p className="font-sans text-xs text-ink-muted">
+            <p className="font-serif text-xs text-ink-muted">
+              {card.author} · {card.year}
+            </p>
+            <p className="font-sans text-[11px] uppercase tracking-wider text-ink-subtle">
               {card.artwork.museum}
             </p>
           </div>

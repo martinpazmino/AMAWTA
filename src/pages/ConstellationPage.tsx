@@ -74,12 +74,12 @@ function EditorialNode({ data }: NodeProps<Node<ConstellationNodeData>>) {
 const NODE_TYPES = { editorial: EditorialNode };
 
 const REGION_CENTERS: Record<CardRegion, { x: number; y: number }> = {
-  ecuador: { x: 160, y: 140 },
-  latinoamerica: { x: 640, y: 120 },
-  espana: { x: 420, y: 480 },
-  alemania: { x: 1020, y: 220 },
-  anglosajon: { x: 1020, y: 600 },
-  universal: { x: 640, y: 800 },
+  ecuador: { x: 0, y: 0 },
+  latinoamerica: { x: 840, y: 0 },
+  alemania: { x: 1680, y: 0 },
+  espana: { x: 0, y: 560 },
+  anglosajon: { x: 840, y: 560 },
+  universal: { x: 1680, y: 560 },
 };
 
 export function ConstellationPage() {
